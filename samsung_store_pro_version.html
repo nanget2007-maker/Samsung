@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samsung Store Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:#0a0a0f;
+    color:white;
+}
+
+header {
+    background: linear-gradient(90deg,#6a00ff,#000);
+    padding:20px;
+    text-align:center;
+    font-size:24px;
+    font-weight:700;
+}
+
+.container {
+    display:flex;
+}
+
+.grid {
+    flex:3;
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.card {
+    background:#111;
+    border-radius:15px;
+    overflow:hidden;
+    transition:.3s;
+}
+.card:hover { transform: scale(1.05); }
+
+.card img { width:100%; height:200px; object-fit:cover; }
+
+.card .info { padding:15px; }
+
+button {
+    background:#6a00ff;
+    border:none;
+    color:white;
+    padding:10px;
+    width:100%;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+#carrito {
+    flex:1;
+    background:#111;
+    padding:20px;
+    height:100vh;
+    overflow:auto;
+}
+
+.admin {
+    padding:20px;
+    background:#111;
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    background:#222;
+    border:none;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+<header>Samsung Store PRO</header>
+
+<div class="container">
+<div class="grid" id="productos"></div>
+
+<div id="carrito">
+<h2>Carrito</h2>
+<ul id="lista"></ul>
+<h3>Total: $<span id="total">0</span></h3>
+<button onclick="vaciarCarrito()">Vaciar</button>
+</div>
+</div>
+
+<div class="admin">
+<h2>Panel Admin</h2>
+<input id="nombre" placeholder="Nombre producto">
+<input id="precio" placeholder="Precio">
+<input id="img" placeholder="URL imagen">
+<button onclick="agregarProducto()">Agregar Producto</button>
+</div>
+
+<script>
+let productos = JSON.parse(localStorage.getItem("productos")) || [
+{nombre:"Galaxy S26 Ultra", precio:32000, img:"https://images.samsung.com/mx/smartphones/galaxy-s26-ultra/images/galaxy-s26-ultra.jpg"}
+];
+
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+function guardar(){
+localStorage.setItem("productos", JSON.stringify(productos));
+localStorage.setItem("carrito", JSON.stringify(carrito));
+}
+
+function cargarProductos(){
+let cont = document.getElementById("productos");
+cont.innerHTML="";
+productos.forEach((p,i)=>{
+cont.innerHTML += `
+<div class="card">
+<img src="${p.img}">
+<div class="info">
+<h3>${p.nombre}</h3>
+<p>$${p.precio}</p>
+<button onclick="agregar(${i})">Comprar</button>
+</div>
+</div>`;
+});
+}
+
+function agregar(i){
+carrito.push(productos[i]);
+guardar();
+render();
+}
+
+function eliminar(i){
+carrito.splice(i,1);
+guardar();
+render();
+}
+
+function vaciarCarrito(){
+carrito=[];
+guardar();
+render();
+}
+
+function render(){
+let lista = document.getElementById("lista");
+lista.innerHTML="";
+let total=0;
+
+carrito.forEach((p,i)=>{
+total+=p.precio;
+lista.innerHTML += `
+<li>${p.nombre} - $${p.precio}
+<button onclick="eliminar(${i})">X</button></li>`;
+});
+
+document.getElementById("total").textContent=total;
+}
+
+function agregarProducto(){
+let nombre = document.getElementById("nombre").value;
+let precio = parseInt(document.getElementById("precio").value);
+let img = document.getElementById("img").value;
+
+if(!nombre || !precio || !img){
+alert("Completa todo");
+return;
+}
+
+productos.push({nombre,precio,img});
+guardar();
+cargarProductos();
+}
+
+cargarProductos();
+render();
+</script>
+
+</body>
+</html>
